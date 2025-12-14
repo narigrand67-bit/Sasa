@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Plane Point Visualizer</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        background-color: #f0f0f0;
+    }
+    h1 {
+        margin-top: 20px;
+    }
+    canvas {
+        border: 1px solid black;
+        background-color: #fff;
+        margin-top: 20px;
+    }
+    #controls {
+        margin-top: 20px;
+    }
+    input, button {
+        margin: 5px;
+        padding: 5px 10px;
+        font-size: 16px;
+    }
+</style>
+</head>
+<body>
+
+<h1>2D Plane Point Visualizer</h1>
+
+<div id="controls">
+    <input type="text" id="xCoord" placeholder="X coordinate">
+    <input type="text" id="yCoord" placeholder="Y coordinate">
+    <button onclick="addPoint()">Add Point</button>
+    <button onclick="clearPoints()">Clear Points</button>
+</div>
+
+<canvas id="plane" width="800" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById('plane');
+const ctx = canvas.getContext('2d');
+
+const width = canvas.width;
+const height = canvas.height;
+
+let points = [];
+
+// Plane scaling
+let scale = 40; // pixels per unit
+let originX = width / 2;
+let originY = height / 2;
+
+// Draw axes
+function drawAxes() {
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1;
+
+    // X-axis
+    ctx.beginPath();
+    ctx.moveTo(0, originY);
+    ctx.lineTo(width, originY);
+    ctx.stroke();
+
+    // Y-axis
+    ctx.beginPath();
+    ctx.moveTo(originX, 0);
+    ctx.lineTo(originX, height);
+    ctx.stroke();
+
+    // Draw ticks
+    ctx.fillStyle = '#000';
+    for (let i = -Math.floor(originX/scale); i <= Math.floor(originX/scale); i++) {
+        let x = originX + i * scale;
+        ctx.beginPath();
+        ctx.moveTo(x, originY - 5);
+        ctx.lineTo(x, originY + 5);
+        ctx.stroke();
+        if (i !== 0) ctx.fillText(i, x - 5, originY + 15);
+    }
+
+    for (let i = -Math.floor(originY/scale); i <= Math.floor(originY/scale); i++) {
+        let y = originY - i * scale;
+        ctx.beginPath();
+        ctx.moveTo(originX - 5, y);
+        ctx.lineTo(originX + 5, y);
+        ctx.stroke();
+        if (i !== 0) ctx.fillText(i, originX + 10, y + 5);
+    }
+}
+
+// Draw points
+function drawPoints() {
+    for (let p of points) {
+        const px = originX + p.x * scale;
+        const py = originY - p.y * scale;
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#000';
+        ctx.fillText(`(${p.x},${p.y})`, px + 8, py - 8);
+    }
+}
+
+// Redraw the whole canvas
+function redraw() {
+    ctx.clearRect(0, 0, width, height);
+    drawAxes();
+    drawPoints();
+}
+
+// Add a point
+function addPoint() {
+    const x = parseFloat(document.getElementById('xCoord').value);
+    const y = parseFloat(document.getElementById('yCoord').value);
+    if (isNaN(x) || isNaN(y)) {
+        alert("Please enter valid numbers!");
+        return;
+    }
+    // Random color for each point
+    const color = '#' + Math.floor(Math.random()*16777215).toString(16);
+    points.push({x, y, color});
+    redraw();
+}
+
+// Clear all points
+function clearPoints() {
+    points = [];
+    redraw();
+}
+
+// Initial draw
+redraw();
+
+// Optional: Add points by clicking on canvas
+canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left - originX) / scale;
+    const y = (originY - (e.clientY - rect.top)) / scale;
+    const color = '#' + Math.floor(Math.random()*16777215).toString(16);
+    points.push({x: parseFloat(x.toFixed(2)), y: parseFloat(y.toFixed(2)), color});
+    redraw();
+});
+</script>
+
+</body>
+</html>
